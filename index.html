@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивное поздравление с 8 марта</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            /* Фон с сакурой (всегда) */
+            background-image: url('сакура.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            /* Запасной цвет на случай, если картинка не загрузится */
+            background-color: #ffd0c0;
+            font-family: 'Menyaka Regular', 'Georgia', 'Times New Roman', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .content {
+            max-width: 600px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border: 2px solid #fff3;
+            z-index: 2;
+            position: relative;
+        }
+
+        h1 {
+            color: #b3465a;
+            margin-top: 0;
+            font-size: 2.2rem;
+            text-shadow: 2px 2px 0 #ffe4e1;
+            letter-spacing: 2px;
+        }
+
+        input, select, button {
+            font-family: inherit;
+            font-size: 1.2rem;
+            padding: 12px 20px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 50px;
+            outline: none;
+            width: 80%;
+            max-width: 350px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input {
+            background-color: #fff0ec;
+            border: 2px solid #ffb4a2;
+            color: #5e3a3a;
+        }
+
+        input:focus {
+            border-color: #ff7f6e;
+            background-color: #ffeae5;
+            transform: scale(1.02);
+        }
+
+        select {
+            background-color: #ffe1d9;
+            border: 2px solid #ffb4a2;
+            color: #5e3a3a;
+            cursor: pointer;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23b3465a" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            background-size: 16px;
+        }
+
+        button {
+            background-color: #ff7f6e;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid #ff5f4a;
+            box-shadow: 0 5px 0 #b3465a;
+            transform: translateY(0);
+            width: auto;
+            padding: 12px 40px;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background-color: #ff6f5e;
+            box-shadow: 0 3px 0 #b3465a;
+            transform: translateY(2px);
+        }
+
+        button:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        .greeting {
+            background-color: #fff6f2;
+            border-radius: 40px;
+            padding: 25px 20px;
+            margin-top: 30px;
+            font-size: 1.5rem;
+            color: #813849;
+            border: 3px dashed #ffb4a2;
+            word-break: break-word;
+            box-shadow: inset 0 0 15px #ffe0d4;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <h1>🌸 создай поздравление 🌸</h1>
+        <input type="text" id="nameInput" placeholder="имя" value="">
+        <select id="relationSelect">
+            <option value="мама">мама😎</option>
+            <option value="подруга">подруня🤑</option>
+        </select>
+        <button id="createBtn">создать</button>
+        <div class="greeting" id="greetingOutput"></div>
+    </div>
+
+    <script>
+        document.getElementById('createBtn').addEventListener('click', function() {
+            // Получаем имя
+            let name = document.getElementById('nameInput').value.trim();
+            if (name === '') name = 'любимая';
+
+            // Получаем выбранный вариант с эмодзи (текст внутри option)
+            const select = document.getElementById('relationSelect');
+            const relation = select.options[select.selectedIndex].textContent; // "мама😎" или "подруня🤑"
+
+            // Массив поздравлений
+            const messages = [
+                "С 8 марта, {relation} {name}! Пусть весна подарит море цветов и радости!",
+                "Дорогая {relation} {name}, от всей души поздравляю с Международным женским днём! Желаю счастья, любви и улыбок!",
+                "{relation} {name}, с 8 Марта! Пусть каждый день будет таким же прекрасным, как этот праздник!",
+                "Поздравляю тебя, {relation} {name}, с 8 марта! Желаю оставаться такой же красивой и неповторимой!",
+                "С праздником весны, {relation} {name}! Пусть исполняются самые заветные желания!",
+                "{relation} {name}, будь всегда такой же солнечной и очаровательной! С 8 марта!",
+                "Пусть этот день, {relation} {name}, принесёт только приятные сюрпризы и море цветов!",
+                "С 8 Марта, {relation} {name}! Сияй ярко, люби и будь любима!"
+            ];
+
+            // Выбираем случайное сообщение
+            const randomIndex = Math.floor(Math.random() * messages.length);
+            let rawMessage = messages[randomIndex];
+            // Подставляем имя и обращение
+            let finalMessage = rawMessage.replace('{name}', name).replace('{relation}', relation);
+
+            // Выводим в блок
+            document.getElementById('greetingOutput').textContent = finalMessage;
+
+            // Фон с сакурой теперь всегда включён (код не меняет фон)
+        });
+    </script>
+</body>
+</html>
